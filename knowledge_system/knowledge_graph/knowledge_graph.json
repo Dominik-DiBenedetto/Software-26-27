@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "data": {
+    "nodes": [
+      {
+        "id": "KIN_POSITION",
+        "name": "Position",
+        "definition": "The location of an object in space.",
+        "category": "KINEMATICS",
+        "equations": [],
+        "examples": [],
+        "difficulty": 1,
+        "metadata": {}
+      },
+      {
+        "id": "KIN_DISPLACEMENT",
+        "name": "Displacement",
+        "definition": "The net change in position of an object, measured as the shortest straight-line distance from its initial position to its final position, along with a specific direction.",
+        "category": "KINEMATICS",
+        "equations": [],
+        "examples": [],
+        "difficulty": 1,
+        "metadata": {}
+      },
+      {
+        "id": "KIN_VELOCITY",
+        "name": "Velocity",
+        "definition": "The change of displacement over time; the first derivative of position.",
+        "category": "KINEMATICS",
+        "equations": [
+          "velocity = displacement / time"
+        ],
+        "examples": [],
+        "difficulty": 1,
+        "metadata": {}
+      }
+    ],
+    "edges": [
+      {
+        "source_node_id": "KIN_POSITION",
+        "target_node_id": "KIN_DISPLACEMENT",
+        "description": "Relates position to displacement",
+        "relationship": "PREREQUISITE",
+        "conditions": [],
+        "equation": "",
+        "metadata": {}
+      },
+      {
+        "source_node_id": "KIN_DISPLACEMENT",
+        "target_node_id": "KIN_VELOCITY",
+        "description": "Relates displacement to velocity",
+        "relationship": "PREREQUISITE",
+        "conditions": [],
+        "equation": "",
+        "metadata": {}
+      }
+    ]
+  }
+}

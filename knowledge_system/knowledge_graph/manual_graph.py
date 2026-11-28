@@ -7,6 +7,7 @@ from knowledge_graph import KnowledgeGraph
 from node import Node
 from edge import Edge
 from enums import category, relationship_type
+from graph_validator import GraphValidator
 
 KG = KnowledgeGraph()
 
@@ -35,7 +36,10 @@ KG.add_edge(edge1)
 KG.add_edge(edge2)
 
 predecessors = KG.get_predecessors("KIN_VELOCITY")
-print(predecessors)
 
 outgoing_edges = KG.get_outgoing_edges("KIN_DISPLACEMENT")
-print(outgoing_edges)
+
+validator = GraphValidator(KG)
+validator.check_prereq_cycles()
+
+KG.save("knowledge_graph.json")

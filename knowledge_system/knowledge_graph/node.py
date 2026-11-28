@@ -24,3 +24,8 @@ class Node:
 
     def __str__(self):
         return f"Node({self.id}/{self.name})"
+    
+    def serialize(self):
+        node_dict = self.__dict__
+        node_dict["category"] = self.category.name
+        return node_dict

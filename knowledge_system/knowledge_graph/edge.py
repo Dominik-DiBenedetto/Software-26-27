@@ -14,5 +14,14 @@ class Edge:
     equation: str
     metadata: dict
 
+    # def __init__(self, attrs):
+    #     for key, val in attrs.items():
+    #         self.__setattr__(key, val)
+
     def __str__(self):
         return f"Edge({self.source_node_id}->{self.target_node_id})"
+
+    def serialize(self):
+        edge_dict = self.__dict__
+        edge_dict["relationship"] = self.relationship.name
+        return edge_dict

@@ -2,6 +2,8 @@ import networkx as nx
 from knowledge_graph import KnowledgeGraph
 from edge import Edge
 from node import Node
+from errors import *
+from enums.relationship_type import RelationshipType
 
 """
 Unique node IDs - Duplicates
@@ -15,16 +17,24 @@ class GraphValidator:
     def __init__(self, graph: KnowledgeGraph):
         if not isinstance(graph, KnowledgeGraph): raise TypeError("Graph must be of type KnowledgeGraph")
         self.graph = graph
-    def check_duplicate_nodes(self):
-        pass
-    def validate_edge_endpoints(self):
-        pass
+    
+    def validate_edge_endpoints(self, edge: Edge) -> bool:
+        node1: Node = self.graph.retrieve_node(edge.source_node_id)
+        node2: Node = self.graph.retrieve_node(edge.source_node_id)
+        if not node1 or not node2:
+            raise NodeNotFoundError("Edge missing endpoint(s)!")
+        return True
+
     def validate_relationship_types(self):
         pass
     def check_self_referencing(self):
         pass
     def check_prereq_cycles(self):
-        pass
+        filtered_graph: KnowledgeGraph = self.graph.get_filtered_graph({"relationship": RelationshipType.PREREQUISITE})
+        for edge in filtered_graph.graph.edges:
+            prereq = edge[0]
+            dependent = edge[1]
+            print(f"{prereq} is PREREQUISITE of {dependent}")
     def validate_all(self):
         self.check_duplicate_nodes()
         self.validate_edge_endpoints()
