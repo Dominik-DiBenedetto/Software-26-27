@@ -26,6 +26,6 @@ class Node:
         return f"Node({self.id}/{self.name})"
     
     def serialize(self):
-        node_dict = self.__dict__
+        node_dict = self.__dict__.copy()
         node_dict["category"] = self.category.name
         return node_dict

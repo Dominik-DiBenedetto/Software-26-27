@@ -16,27 +16,30 @@ No prerequisite cycles - make sure if a is prereq of b that b isnt pre req of a
 class GraphValidator:
     def __init__(self, graph: KnowledgeGraph):
         if not isinstance(graph, KnowledgeGraph): raise TypeError("Graph must be of type KnowledgeGraph")
-        self.graph = graph
+        self.graph: KnowledgeGraph = graph
     
-    def validate_edge_endpoints(self, edge: Edge) -> bool:
-        node1: Node = self.graph.retrieve_node(edge.source_node_id)
-        node2: Node = self.graph.retrieve_node(edge.source_node_id)
-        if not node1 or not node2:
-            raise NodeNotFoundError("Edge missing endpoint(s)!")
+    def validate_edge_endpoints(self) -> bool:
+        for edge in list(self.graph.graph.edges):
+            node1: Node = self.graph.retrieve_node(edge[0])
+            node2: Node = self.graph.retrieve_node(edge[1])
+            if not node1 or not node2:
+                raise NodeNotFoundError("Edge missing endpoint(s)!")
+            if node1 == node2:
+                raise SelfReferenceError()
         return True
 
+    def has_no_duplicate_nodes(self) -> bool:
+        nodes = list(self.graph.graph.nodes)
+        return len(nodes) == len(set(nodes))
+    
     def validate_relationship_types(self):
         pass
-    def check_self_referencing(self):
-        pass
-    def check_prereq_cycles(self):
-        filtered_graph: KnowledgeGraph = self.graph.get_filtered_graph({"relationship": RelationshipType.PREREQUISITE})
-        for edge in filtered_graph.graph.edges:
-            prereq = edge[0]
-            dependent = edge[1]
-            print(f"{prereq} is PREREQUISITE of {dependent}")
+        
+    def check_prereq_cycles(self) -> bool:
+        return nx.is_directed_acyclic_graph(self.graph.graph)
+    
     def validate_all(self):
-        self.check_duplicate_nodes()
+        self.has_no_duplicate_nodes()
         self.validate_edge_endpoints()
         self.validate_relationship_types()
         self.check_self_referencing()
