@@ -56,132 +56,145 @@ class GraphValidator:
             case _:
                 raise Exception(f"Unkown issue type for validation issue! Must be ERROR, or WARNING. {issue}")
 
-    def _validate_node(self, node: Node):
-            if type(node.id) is not str or len(node.id.strip()) == 0:
-                self._add_issue(ValidationIssue(
-                    "ERROR",
-                    "INVALID_NODE_ID",
-                    "Node id is either empty or the wrong type!",
-                    node_id=node.id,
-                    details={"type": type(node.id)}
-                )) 
+    def _validate_node(self, node: Node) -> bool:
+        valid = True
+        if type(node.id) is not str or len(node.id.strip()) == 0:
+            self._add_issue(ValidationIssue(
+                "ERROR",
+                "INVALID_NODE_ID",
+                "Node id is either empty or the wrong type!",
+                node_id=node.id,
+                details={"type": type(node.id)}
+            )) 
+            valid = False
 
-            if type(node.name) is not str or len(node.name.strip()) == 0:
-                self._add_issue(ValidationIssue(
-                    "ERROR",
-                    "INVALID_NODE_NAME",
-                    "Node name is either empty or the wrong type!",
-                    node_id=node.id,
-                    details={"name": node.name, "type": type(node.name)}
-                ))
+        if type(node.name) is not str or len(node.name.strip()) == 0:
+            self._add_issue(ValidationIssue(
+                "ERROR",
+                "INVALID_NODE_NAME",
+                "Node name is either empty or the wrong type!",
+                node_id=node.id,
+                details={"name": node.name, "type": type(node.name)}
+            ))
+            valid = False
 
-            if type(node.definition) is not str or len(node.definition.strip()) == 0:
+        if type(node.definition) is not str or len(node.definition.strip()) == 0:
+            self._add_issue(ValidationIssue(
+                "ERROR",
+                "INVALID_NODE_DEFINITION",
+                "Node definition is either empty or the wrong type!",
+                node_id=node.id,
+                details={"definition": node.definition, "type": type(node.definition)}
+            ))
+            valid = False
+        
+        if not isinstance(node.category, Category):
+            self._add_issue(ValidationIssue(
+                "ERROR",
+                "INVALID_NODE_CATEGORY",
+                "Node category is either empty or the wrong type!",
+                node_id=node.id,
+                details={"category": node.category}
+            ))
+            valid = False
+        
+        if type(node.equations) is list:
+            if len(node.equations) == 0:
                 self._add_issue(ValidationIssue(
-                    "ERROR",
-                    "INVALID_NODE_DEFINITION",
-                    "Node definition is either empty or the wrong type!",
-                    node_id=node.id,
-                    details={"definition": node.definition, "type": type(node.definition)}
-                ))
-            
-            if not isinstance(node.category, Category):
-                self._add_issue(ValidationIssue(
-                    "ERROR",
-                    "INVALID_NODE_CATEGORY",
-                    "Node category is either empty or the wrong type!",
-                    node_id=node.id,
-                    details={"category": node.category}
-                ))
-            
-            if type(node.equations) is list:
-                if len(node.equations) == 0:
-                    self._add_issue(ValidationIssue(
-                        "WARNING",
-                        "INVALID_EQUATIONS",
-                        "Node's equations list is empty!",
-                        node_id=node.id,
-                        details={"equations": node.equations}
-                    ))
-                for eq in node.equations:
-                    if type(eq) is not str:
-                        self._add_issue(ValidationIssue(
-                            "ERROR",
-                            "INVALID_EQUATION",
-                            "Node equation must be of type str!",
-                            node_id=node.id,
-                            details={"equations": node.equations, "equation": f"'{eq}'", "type": type(eq)}
-                        ))
-                    elif len(eq.strip()) == 0:
-                        self._add_issue(ValidationIssue(
-                            "WARNING",
-                            "INVALID_EQUATION",
-                            "Node equation is an empty string!",
-                            node_id=node.id,
-                            details={"equations": node.equations, "equation": f"'{eq.strip()}'"}
-                        ))
-            else:
-                self._add_issue(ValidationIssue(
-                    "ERROR",
+                    "WARNING",
                     "INVALID_EQUATIONS",
-                    "Node equations should be of type list[str]!",
+                    "Node's equations list is empty!",
                     node_id=node.id,
-                    details={"equations": node.equations, "type": type(node.equations)}
+                    details={"equations": node.equations}
                 ))
-    
-            if type(node.examples) is list:
-                if len(node.examples) == 0:
+            for eq in node.equations:
+                if type(eq) is not str:
+                    self._add_issue(ValidationIssue(
+                        "ERROR",
+                        "INVALID_EQUATION",
+                        "Node equation must be of type str!",
+                        node_id=node.id,
+                        details={"equations": node.equations, "equation": f"'{eq}'", "type": type(eq)}
+                    ))
+                    valid = False
+                elif len(eq.strip()) == 0:
                     self._add_issue(ValidationIssue(
                         "WARNING",
-                        "INVALID_EXAMPLES",
-                        "Node's examples list is empty!",
+                        "INVALID_EQUATION",
+                        "Node equation is an empty string!",
                         node_id=node.id,
-                        details={"examples": node.examples}
+                        details={"equations": node.equations, "equation": f"'{eq.strip()}'"}
                     ))
-                for ex in node.examples:
-                    if type(ex) is not str:
-                        self._add_issue(ValidationIssue(
-                            "ERROR",
-                            "INVALID_EXAMPLE",
-                            "Node example must be of type str!",
-                            node_id=node.id,
-                            details={"examples": node.examples, "example": f"'{ex}'", "type": type(ex)}
-                        ))
-                    elif len(ex.strip()) == 0:
-                        self._add_issue(ValidationIssue(
-                            "WARNING",
-                            "INVALID_EXAMPLE",
-                            "Node example is an empty string!",
-                            node_id=node.id,
-                            details={"examples": node.examples, "example": f"'{ex.strip()}'"}
-                        ))
-            else:
+        else:
+            self._add_issue(ValidationIssue(
+                "ERROR",
+                "INVALID_EQUATIONS",
+                "Node equations should be of type list[str]!",
+                node_id=node.id,
+                details={"equations": node.equations, "type": type(node.equations)}
+            ))
+            valid = False
+
+        if type(node.examples) is list:
+            if len(node.examples) == 0:
                 self._add_issue(ValidationIssue(
-                    "ERROR",
+                    "WARNING",
                     "INVALID_EXAMPLES",
-                    "Node examples should be of type list[str]!",
+                    "Node's examples list is empty!",
                     node_id=node.id,
                     details={"examples": node.examples}
                 ))
-    
-            if type(node.difficulty) is not int or node.difficulty < 1 or node.difficulty > 5:
-                self._add_issue(ValidationIssue(
-                    "ERROR",
-                    "INVALID_DIFFICULTY",
-                    "Node difficulty must be of type int and between 1-5 (inclusive)!",
-                    node_id=node.id,
-                    details={"difficulty": node.difficulty}
-                ))
-    
-            if type(node.metadata) is not dict:
-                self._add_issue(ValidationIssue(
-                    "ERROR",
-                    "INVALID_METADATA",
-                    "Node's metadata must be of type dict!",
-                    node_id=node.id,
-                    details={"metadata": node.metadata, "type": type(node.metadata)}
-                ))
+            for ex in node.examples:
+                if type(ex) is not str:
+                    self._add_issue(ValidationIssue(
+                        "ERROR",
+                        "INVALID_EXAMPLE",
+                        "Node example must be of type str!",
+                        node_id=node.id,
+                        details={"examples": node.examples, "example": f"'{ex}'", "type": type(ex)}
+                    ))
+                    valid = False
+                elif len(ex.strip()) == 0:
+                    self._add_issue(ValidationIssue(
+                        "WARNING",
+                        "INVALID_EXAMPLE",
+                        "Node example is an empty string!",
+                        node_id=node.id,
+                        details={"examples": node.examples, "example": f"'{ex.strip()}'"}
+                    ))
+        else:
+            self._add_issue(ValidationIssue(
+                "ERROR",
+                "INVALID_EXAMPLES",
+                "Node examples should be of type list[str]!",
+                node_id=node.id,
+                details={"examples": node.examples}
+            ))
+            valid = False
 
-    def _validate_edge(self, edge: Edge):
+        if type(node.difficulty) is not int or node.difficulty < 1 or node.difficulty > 5:
+            self._add_issue(ValidationIssue(
+                "ERROR",
+                "INVALID_DIFFICULTY",
+                "Node difficulty must be of type int and between 1-5 (inclusive)!",
+                node_id=node.id,
+                details={"difficulty": node.difficulty}
+            ))
+            valid = False
+
+        if type(node.metadata) is not dict:
+            self._add_issue(ValidationIssue(
+                "ERROR",
+                "INVALID_METADATA",
+                "Node's metadata must be of type dict!",
+                node_id=node.id,
+                details={"metadata": node.metadata, "type": type(node.metadata)}
+            ))
+            valid = False
+        return valid
+
+    def _validate_edge(self, edge: Edge) -> bool:
+        valid = True
         if type(edge.source_node_id) is not str or len(edge.source_node_id.strip()) == 0 or type(edge.target_node_id) is not str or len(edge.target_node_id.strip()) == 0:
             self._add_issue(ValidationIssue(
                 "ERROR",
@@ -191,6 +204,7 @@ class GraphValidator:
                 target_node_id=edge.target_node_id,
                 details={"source_type": type(edge.source_node_id), "target_type": type(edge.target_node_id)}
             ))
+            valid = False
 
         if type(edge.description) is not str or len(edge.description.strip()) == 0:
             self._add_issue(ValidationIssue(
@@ -201,6 +215,7 @@ class GraphValidator:
                 target_node_id=edge.target_node_id,
                 details={"type": type(edge.description), "description": edge.description}
             ))
+            valid = False
 
         if not isinstance(edge.relationship, RelationshipType):
             self._add_issue(ValidationIssue(
@@ -211,6 +226,7 @@ class GraphValidator:
                 target_node_id=edge.target_node_id,
                 details={"relationship": edge.relationship}
             ))
+            valid = False
 
         if type(edge.conditions) is list:
             if len(edge.conditions) == 0:
@@ -232,6 +248,8 @@ class GraphValidator:
                         target_node_id=edge.target_node_id,
                         details={"conditions": edge.conditions, "condition": f"'{condition}'", "type": type(condition)}
                     ))
+                    valid = False
+
                 elif len(condition.strip()) == 0:
                     self._add_issue(ValidationIssue(
                         "WARNING",
@@ -250,6 +268,7 @@ class GraphValidator:
                 target_node_id=edge.target_node_id,
                 details={"conditions": edge.conditions, "type": type(edge.conditions)}
             ))
+            valid = False
 
         if type(edge.equation) is not str:
             self._add_issue(ValidationIssue(
@@ -260,6 +279,8 @@ class GraphValidator:
                 target_node_id=edge.target_node_id,
                 details={"equation": edge.equation, "type": type(edge.equation)}
             ))
+            valid = False
+
         elif len(edge.equation.strip()) == 0:
             self._add_issue(ValidationIssue(
                 "WARNING",
@@ -279,6 +300,8 @@ class GraphValidator:
                 target_node_id=edge.target_node_id,
                 details={"metadata": edge.metadata, "type": type(edge.metadata)}
             ))
+            valid = False
+        return valid
         
     # Public methods
     def validate_structure(self) -> bool:
@@ -357,18 +380,26 @@ class GraphValidator:
         return valid_graph_type
 
     def validate_nodes(self):
+        all_nodes_valid = len(self.nodes) == len(self.valid_nodes)
         for node_data in self.valid_nodes:
             node = node_data[1].get("attr")
             if node is None or not isinstance(node,Node): continue
 
-            self._validate_node(node)
+            valid = self._validate_node(node)
+            if not valid:
+                all_nodes_valid = False
+        return all_nodes_valid
     
     def validate_edges(self):
+        all_edges_valid = len(self.edges) == len(self.valid_edges)
         for edge_data in self.valid_edges:
             edge = edge_data[2].get("attr")
             if edge is None or not isinstance(edge,Edge): continue
 
-            self._validate_edge(edge)
+            valid = self._validate_edge(edge)
+            if not valid:
+                all_edges_valid = False
+        return all_edges_valid
 
     def validate_self_referencing(self):
         self_loops = nx.selfloop_edges(self.graph.graph)
@@ -409,24 +440,25 @@ class GraphValidator:
             self.prereq_graph: nx.DiGraph = self.graph.get_prerequisite_graph()
         weak_connections = list(nx.weakly_connected_components(self.prereq_graph))
 
-        if len(weak_connections) == 1: return
+        if len(weak_connections) < 2: return
         self._add_issue(ValidationIssue(
             severity="WARNING",
             code="DISCONNECTED_PREREQUISITE_GROUPS",
-            message="Found weakly connected node!",
+            message="Found multiple disconnected groups!",
             details={"connections": weak_connections}
         ))
 
     def validate_all(self) -> tuple[bool, dict | None]:
         self.warnings.clear()
         self.errors.clear()
+        self.prereq_graph.clear()
 
         valid_graph_type = self.validate_structure()
-        self.validate_nodes()
-        self.validate_edges()
+        all_nodes_valid = self.validate_nodes()
+        all_edges_valid = self.validate_edges()
         self.validate_self_referencing()
-        self.validate_prerequisites()
-        if valid_graph_type:
+        if valid_graph_type and all_nodes_valid and all_edges_valid:
+            self.validate_prerequisites()
             self.validate_connectivity()
 
         self.is_valid = len(self.errors) == 0
