@@ -38,8 +38,18 @@ KG.add_edge(edge2)
 predecessors = KG.get_predecessors("KIN_VELOCITY")
 
 outgoing_edges = KG.get_outgoing_edges("KIN_DISPLACEMENT")
-print(KG.get_neighbors("KIN_DISPLACEMENT"))
+
 validator = GraphValidator(KG)
-validator.check_prereq_cycles()
+is_valid, warnings = validator.validate_all()
+if is_valid:
+    print("Graph is valid!")
+    if warnings is not None and warnings.get("warnings"):
+        for warning in warnings["warnings"]:
+            print(warning)
+else:
+    for error in warnings["errors"]:
+        print(error)
+    for warning in warnings["warnings"]:
+        print(warning)
 
 KG.save("knowledge_graph.json")
