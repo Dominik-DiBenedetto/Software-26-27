@@ -9,7 +9,7 @@ Node should contain:
     Examples.
 """
 import dataclasses
-from enums.category import Category
+from knowledge_system.knowledge_graph.enums.category import Category
 
 @dataclasses.dataclass
 class Node:

@@ -3,11 +3,11 @@ This file will be used to manually create my first knowledge graph. It will
 cover basic kinematics.
 """
 
-from knowledge_graph import KnowledgeGraph
-from node import Node
-from edge import Edge
-from enums import category, relationship_type
-from graph_validator import GraphValidator
+from knowledge_system.knowledge_graph.knowledge_graph import KnowledgeGraph
+from knowledge_system.knowledge_graph.node import Node
+from knowledge_system.knowledge_graph.edge import Edge
+from knowledge_system.knowledge_graph.enums import category, relationship_type
+from knowledge_system.knowledge_graph.graph_validator import GraphValidator
 
 KG = KnowledgeGraph()
 

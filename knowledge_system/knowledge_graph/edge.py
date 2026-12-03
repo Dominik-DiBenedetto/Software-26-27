@@ -2,7 +2,7 @@
 A relationship between two nodes.
 """
 import dataclasses
-from enums import relationship_type
+from knowledge_system.knowledge_graph.enums import relationship_type
 
 @dataclasses.dataclass
 class Edge:

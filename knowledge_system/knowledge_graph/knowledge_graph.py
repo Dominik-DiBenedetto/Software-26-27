@@ -7,13 +7,14 @@ Retrieve nodes by ID.
 Retrieve edges by ID.
 """
 import networkx as nx
-import json, schemas
+import json
 import tempfile, os, pathlib
-from edge import Edge
-from node import Node
-from errors import *
-from enums.relationship_type import RelationshipType
-from enums.category import Category
+from knowledge_system.knowledge_graph.edge import Edge
+from knowledge_system.knowledge_graph.node import Node
+from knowledge_system.knowledge_graph.errors import *
+from knowledge_system.knowledge_graph.enums.relationship_type import RelationshipType
+from knowledge_system.knowledge_graph.enums.category import Category
+import knowledge_system.knowledge_graph.schemas as schemas
 
 def atomic_write(filepath, data):
     path = pathlib.Path(filepath)

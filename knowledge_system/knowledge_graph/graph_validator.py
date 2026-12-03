@@ -1,10 +1,10 @@
 import networkx as nx
-from knowledge_graph import KnowledgeGraph
-from edge import Edge
-from node import Node
-from errors import *
-from enums.relationship_type import RelationshipType
-from enums.category import Category
+from knowledge_system.knowledge_graph.knowledge_graph import KnowledgeGraph
+from knowledge_system.knowledge_graph.edge import Edge
+from knowledge_system.knowledge_graph.node import Node
+from knowledge_system.knowledge_graph.errors import *
+from knowledge_system.knowledge_graph.enums.relationship_type import RelationshipType
+from knowledge_system.knowledge_graph.enums.category import Category
 import dataclasses
 
 @dataclasses.dataclass
@@ -26,8 +26,7 @@ class ValidationIssue:
         return f"""[{self.severity}] - {self.code} 
     WHERE: {where}
     WHAT:  {self.message}
-    {self.details is not None and 'HOW:   ' + repr(self.details) or 'HOW:   No additional details.'}
-            """
+    {self.details is not None and 'HOW:   ' + repr(self.details) or 'HOW:   No additional details.'}"""
 
 
 class GraphValidator:
@@ -40,8 +39,8 @@ class GraphValidator:
         self.is_valid = False
 
         self.prereq_graph = None
-        self.nodes = None
-        self.edges = None
+        self.nodes = []
+        self.edges = []
         self.valid_nodes = []
         self.valid_edges = []
 
@@ -439,6 +438,7 @@ class GraphValidator:
         if self.prereq_graph is None:
             self.prereq_graph: nx.DiGraph = self.graph.get_prerequisite_graph()
         weak_connections = list(nx.weakly_connected_components(self.prereq_graph))
+        weak_connections = [conn for conn in weak_connections if len(conn) > 1]
 
         if len(weak_connections) < 2: return
         self._add_issue(ValidationIssue(
@@ -451,7 +451,7 @@ class GraphValidator:
     def validate_all(self) -> tuple[bool, dict | None]:
         self.warnings.clear()
         self.errors.clear()
-        self.prereq_graph.clear()
+        self.prereq_graph = None
 
         valid_graph_type = self.validate_structure()
         all_nodes_valid = self.validate_nodes()
